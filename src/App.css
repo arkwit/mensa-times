@@ -8,4 +8,22 @@
 
 .canteenList {
     text-align: left;
+    align-items: left;
+    margin-right: auto;
+    flex: 1;
+}
+
+.canteenButton {
+    align-items: center;
+    display: flex;
+    width: 400px;
+    border-radius:4;
+    padding-vertical:10;
+    background-color:"steelblue";
+}
+
+.img {
+  max-width: 200px; 
+  height: 38px;
+  object-fit: contain;
 }
