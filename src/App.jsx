@@ -1,20 +1,47 @@
 import { useState, useEffect } from 'react'
+
 import './App.css'
 
 const api_adress = "https://api.studentenwerk-dresden.de/openmensa/v2"
 
-function CanteenButton({id, name, image}){
+function CanteenButton({canteen, onClick}){
+    const baseUrl = "https://static.studentenwerk-dresden.de/mensen/logos";
+
+    const localFallback = "src/assets/mensa-fallback.png"
+
+
+    const name = canteen.menu.split("/").at(-1).split(".")[0];
 
     return (
-        <button className="canteenButton">
-            <img src={image} width="40" />
-            {name}
+        <button className="canteenButton" onClick={onClick}>
+            <img
+                src={`${baseUrl}/${name}.png`}
+                className="canteenImage"
+                data-attempt="0"
+                onError={(e) => {
+                    const img = e.currentTarget;
+                    const attempt = Number(img.dataset.attempt);
+
+                    if (attempt === 0) {
+                        const fallbackName = name.startsWith("mensa-")
+                            ? name.replace("mensa-", "")
+                            : "mensa-" + name;
+                        img.src = `${baseUrl}/${fallbackName}.png`;
+                        img.dataset.attempt = "1";
+                    } else {
+                        img.src = localFallback;
+                    }
+                }}
+            />
+            {canteen.name}
         </button>
     )
 }
 
 
-function CanteenList(){
+function CanteenList(
+    {canteenSelect}
+){
     const [data, setData] = useState([]);
     useEffect(() => {
        getData()
@@ -24,47 +51,27 @@ function CanteenList(){
         const response = await fetch(api_adress + "/canteens");
 
         setData(await response.json());
-    }
+    };
+
 
     return (
-        <div>
-            <o1 className="canteenList">
-                {data.map((canteen) => {
-                    var name = canteen.menu.split("/").at(-1).split(".")[0];
-
-                    var location = `https://static.studentenwerk-dresden.de/mensen/logos/${name}.png`
-
-                    fetch(location, {method:"HEAD"}).then(
-                        async (res) => {
-                            if (res.ok) {
-                                await res;
-                                console.log(`${name} logo found`)
-                            } else {
-                                console.log(`${name} logo not found`)
-                            }
-                    }).catch(
-                        err => {
-                            console.log("Error:", err)
-                            console.log(`${name} logo not found and error raised`)
-                            if (name.startsWith("mensa-")){
-                                name = name.split("mensa-")[1];
-                                location = `https://static.studentenwerk-dresden.de/mensen/logos/${name}.png`;
-                            } else {
-                                name = "mensa-"+name;
-                            }
-                    })
-                    
-                    return(
-                        <CanteenButton id={canteen.id} name={canteen.name} image={location} />
-                    )
-                })}
-            </o1>
+        <div className="canteenList">
+            {data.map((canteen) => {
+                
+                return(
+                    <CanteenButton
+                        canteen={canteen}
+                        onClick={() => canteenSelect(canteen.id)}
+                    />
+                )
+            })}
         </div>
     )
 }
 
 
 function MealList({canteenID, date}) {
+
     const [data, setData] = useState([]);
     useEffect(() => {
        getData()
@@ -78,24 +85,32 @@ function MealList({canteenID, date}) {
     
     return (
         <div>
-            <o1 className="mealList">
+            Canteen in child: {canteenID}
+            <div className="mealList">
                 {data.map((meal) => {
-                   
                     return(
                         <div> {meal.name} </div>
                     )
                 })}
-            </o1>
+            </div>
         </div>
     )
 }
 
 function App() {
+    const [selectedCanteen, setSelectedCanteen] = useState("6");
+
 
     return(
         <div>
-            <CanteenList />
-            <MealList canteenID="6" date="2026-01-29"/>
+            <CanteenList
+                canteenSelect={(key) => setSelectedCanteen(key)}
+            />
+            Canteen in parent: {selectedCanteen}
+            <MealList
+                canteenID={selectedCanteen}
+                date="2026-02-03"
+            />
         </div>
     )
 }

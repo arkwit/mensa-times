@@ -22,8 +22,10 @@
     background-color:"steelblue";
 }
 
-.img {
-  max-width: 200px; 
-  height: 38px;
-  object-fit: contain;
+.canteenImage {
+    max-width: 200px; 
+    height: 40px;
+    object-fit: contain;
+    padding: 10;
+    align: center;
 }
