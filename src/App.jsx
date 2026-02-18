@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react'
 
 import './App.css'
 
-const api_adress = "https://api.studentenwerk-dresden.de/openmensa/v2"
+const apiAdress = "https://api.studentenwerk-dresden.de/openmensa/v2"
 
+const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+// Buttons for selecting canteen
 function CanteenButton({canteen, onClick}){
     const baseUrl = "https://static.studentenwerk-dresden.de/mensen/logos";
 
@@ -43,6 +46,7 @@ function CanteenButton({canteen, onClick}){
 }
 
 
+// List displaying all buttons
 function CanteenList(
     {canteenSelect}
 ){
@@ -52,7 +56,7 @@ function CanteenList(
     }, [])
 
     const getData = async () => {
-        const response = await fetch(api_adress + "/canteens");
+        const response = await fetch(apiAdress + "/canteens");
 
         setData(await response.json());
     };
@@ -74,21 +78,31 @@ function CanteenList(
     )
 }
 
+
+
+// button for selecting date
 function DateButton({date, onClick}){
+    
+    const dateObject = new Date(date.date);
+
+    const weekday = weekdays[dateObject.getDay()];
+
 
     return (
         <button className="dateButton" onClick={onClick}>
-            {date.date}
+            <div> {date.date} </div>
+            <div> {weekday} </div>
         </button>
     )
 }
 
+// list displaying date buttons
 function DateList({canteenID, dateSelect}) {
     const [dates, setDates] = useState([]);
 
     useEffect(() => {
         const getDates = async () => {
-            const adress = api_adress + "/canteens/" + canteenID + "/days";
+            const adress = apiAdress + "/canteens/" + canteenID + "/days";
             const response = await fetch(adress);
 
             setDates(await response.json());
@@ -115,25 +129,16 @@ function DateList({canteenID, dateSelect}) {
 }
 
 
+// list displaying all meals
 function MealList({canteenID, date}) {
 
     const [data, setData] = useState([]);
 
     useEffect(() => {
         setData([]);
-        
-        // TODO fix it
-        const checkOpen = async () => {
-            const adress = api_adress + "/canteens/" + canteenID + "/days/" + date;
-            const response = await fetch(adress);
-            const content = await response.json();
-
-            return !content.closed;
-        }
-
 
         const getData = async () => {
-            const adress = api_adress + "/canteens/" + canteenID + "/days/" + date + "/meals";
+            const adress = apiAdress + "/canteens/" + canteenID + "/days/" + date + "/meals";
             const response = await fetch(adress);
 
             const content = await response.json();
@@ -148,14 +153,8 @@ function MealList({canteenID, date}) {
         };
 
 
-        const open = checkOpen();
-
-        if (canteenID && open) {
-            console.log(open);
-            getData();
-        } else {
-            const rejection = "Selected Canteen doesn't offer meals at " + date;
-            setData([{"id": 0, "name":rejection}]);
+        if (canteenID) {
+            getData()
         }
 
     }, [canteenID, date])

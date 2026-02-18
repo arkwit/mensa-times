@@ -9,5 +9,3 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-// Mensa API
-// https://api.studentenwerk-dresden.de/openmensa/v2
